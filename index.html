@@ -211,4 +211,120 @@
         <span class="nav-lbl">Бонусы</span>
     </button>
 </nav>
+<div class="modal-bg" id="settingsModal">
+    <div class="modal-win">
+        <h3>⚙️ Настройки плавности</h3>
+        <p>Выбери комфортную частоту кадров для твоего экрана</p>
+        <div class="settings-card">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                <span>Частота кадров (FPS)</span>
+                <span id="currentFpsModeBadge" style="color:#fcd34d;">120 FPS</span>
+            </div>
+            <div class="fps-selector">
+                <button class="fps-opt-btn" data-fps="60"><span>60 FPS</span><span class="fps-sub">Бережёт заряд</span></button>
+                <button class="fps-opt-btn active" data-fps="120"><span>120 FPS</span><span class="fps-sub">Плавно</span></button>
+                <button class="fps-opt-btn" data-fps="max"><span>МАКС</span><span class="fps-sub">Без лимита</span></button>
+            </div>
+        </div>
+        <div class="settings-card">
+            <div class="toggle-row"><span>Показывать FPS вверху</span><button class="switch-pill on" id="toggleFpsHud">ВКЛ</button></div>
+            <div class="toggle-row"><span>Всплывающие монетки</span><button class="switch-pill on" id="togglePopsSetting">ВКЛ</button></div>
+            <div class="toggle-row"><span>Звуки нажатий</span><button class="switch-pill on" id="toggleSoundSetting">ВКЛ</button></div>
+            <div class="toggle-row"><span>Падающий снежок</span><button class="switch-pill on" id="toggleSnowSetting">ВКЛ</button></div>
+        </div>
+        <button class="brick-btn" id="closeSettingsModal" style="width:100%; padding:12px;">Сохранить и закрыть</button>
+    </div>
+</div>
+
+<div class="modal-bg" id="accModal">
+    <div class="modal-win">
+        <h3>💾 Сохранение и перенос</h3>
+        <p>Прогресс сохраняется автоматически на этом сайте, но ты можешь привязать почту или скопировать ключ.</p>
+        <div class="settings-card">
+            <div style="font-size:13px; font-weight:700; color:#fcd34d; margin-bottom:6px;">📧 Твоя почта</div>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+                <input type="email" class="nice-input" id="emailInput" placeholder="Твоя почта...">
+                <button class="brick-btn" id="bindEmailBtn" style="min-width:95px;">Привязать</button>
+            </div>
+            <div id="accEmailStatus" style="font-size:12px; color:#fde68a;"></div>
+        </div>
+        <div class="settings-card">
+            <div style="font-size:13px; font-weight:700; color:#fcd34d; margin-bottom:6px;">🔑 Короткий ключ переноса</div>
+            <input type="text" class="short-key-input" id="exportTokenBox" readonly>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <button class="mini-brick-btn" id="genTokenBtn" style="flex:1;">Обновить</button>
+                <button class="brick-btn" id="copyTokenBtn" style="flex:1; padding:8px;">Скопировать</button>
+            </div>
+            <input type="text" class="short-key-input" id="importTokenBox" placeholder="Вставь ключ сюда, чтобы восстановить..." style="color:#fff;">
+            <button class="brick-btn select-mode" id="restoreAccBtn" style="width:100%;">Восстановить по ключу</button>
+        </div>
+        <div id="accRestoreMsg" style="font-size:12px; margin-bottom:8px; color:#fcd34d; min-height:16px;"></div>
+        <button class="mini-brick-btn" id="closeAccModal" style="width:100%; padding:10px;">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-bg" id="nyModal">
+    <div class="modal-win">
+        <h3>🎁 Подарок у камина</h3>
+        <p>Открывай подарок каждые <b>45 секунд</b> или за каждые <b>100 нажатий</b>!</p>
+        <div class="loot-table">
+            💰 <b>50%</b> — Мешок рублей (+25% от твоей копилки)<br>
+            ⚡ <b>30%</b> — Энергетик «Оливье»: <b>x2 к кликам на 30 сек</b><br>
+            🔥 <b>15%</b> — Супер-бонус: <b>x4 к кликам на 20 сек</b><br>
+            👑 <b>5%</b> — <b>Бесплатное перерождение</b> (+1 уровень сразу!)
+        </div>
+        <div class="loot-result" id="lootResult">Нажми на кнопку ниже, чтобы открыть коробку!</div>
+        <button class="gift-open-btn" id="openGiftBtn">🎁 Открыть подарок</button>
+        <button class="mini-brick-btn" id="closeNyModal" style="width:100%; padding:10px;">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-bg" id="adminAuthModal">
+    <div class="modal-win">
+        <h3>🔐 Вход для автора</h3>
+        <p>Введи пароль разработчика:</p>
+        <input type="password" class="nice-input" id="adminPassInput" placeholder="Пароль..." style="width:100%; margin-bottom:10px;">
+        <div id="adminAuthErr" style="color:#fda4af; font-size:12px; margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px;">
+            <button class="mini-brick-btn" id="closeAdminAuth" style="flex:1;">Отмена</button>
+            <button class="brick-btn" id="submitAdminPass" style="flex:1;">Войти</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="adminPanelModal">
+    <div class="modal-win">
+        <h3>🧱 Панель автора (xFalleonDarthDT)</h3>
+        <div class="admin-grid">
+            <button class="admin-btn" id="admAddCash">+100 000 ₽</button>
+            <button class="admin-btn" id="admAddMegaCash">+5 000 000 ₽</button>
+            <button class="admin-btn" id="admAddPrestige">+1 Перерождение</button>
+            <button class="admin-btn" id="admUnlockColors">Все цвета кликов</button>
+            <button class="admin-btn" id="admAllBoosts">Все бонусы (5 мин)</button>
+            <button class="admin-btn" id="admResetGift">Открыть подарок</button>
+            <button class="admin-btn" id="admBpMax" style="border-color:#38bdf8; color:#bae6fd;">🎖️ 50 Ур. Пропуска</button>
+            <button class="admin-btn" id="admTestMaint" style="border-color:#fbbf24; color:#fde047;">Экран обновления</button>
+        </div>
+        <button class="mini-brick-btn" id="closeAdminPanel" style="width:100%; padding:10px;">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-bg" id="wipeModal">
+    <div class="modal-win">
+        <h3>Начать игру заново?</h3>
+        <p>Весь прогресс, покупки, пропуск и перерождения обнулятся.</p>
+        <div style="display:flex; justify-content:center; gap:10px;">
+            <button class="mini-brick-btn" id="noWipe" style="flex:1;">Отмена</button>
+            <button class="brick-btn equipped" id="yesWipe" style="flex:1;">Сбросить</button>
+        </div>
+    </div>
+</div>
+
+<script src="game2.js"></script>
+<script src="part2.js"></script>
+<script src="part3a.js"></script>
+<script src="part3b.js"></script>
+<script src="part3c.js"></script>
+</body>
+</html>
 
