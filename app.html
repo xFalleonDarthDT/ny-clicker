@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Новогодний Симулятор Разраба v2.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#2b1d19;color:#fffbeb;font-family:sans-serif;padding:12px 12px 88px;min-height:100vh}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;position:relative;z-index:2}
+.card{background:linear-gradient(180deg,#54342c,#422923);border:2px solid #786058;border-top:4px solid #fff;border-bottom:5px solid #1c1412;border-radius:14px;padding:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wallet{background:linear-gradient(180deg,#59352c,#3b221c);border:2.5px solid #fbbf24;border-top:5px solid #fff;border-bottom:6px solid #78350f;border-radius:16px;padding:14px;text-align:center}
+.money{font-size:34px;font-weight:900}
+.pills{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pill{background:#2b1915;border:1.5px solid #8c6d62;padding:5px 10px;border-radius:9px;font-size:12px;color:#fed7aa;font-weight:700}
+.buff{display:none;margin-top:6px;background:rgba(217,119,6,.45);border:1.5px solid #fbbf24;color:#fef08a;font-size:12px;padding:5px;border-radius:8px;font-weight:800}
+.tap-wrap{position:relative;margin-top:4px}
+.snow{position:absolute;top:-5px;left:-2px;right:-2px;height:14px;background:linear-gradient(180deg,#fff,#bae6fd);border-radius:12px 12px 6px 6px;pointer-events:none;z-index:3}
+.hero{width:100%;height:105px;background:linear-gradient(180deg,#ea580c,#c2410c,#9a3412);border:3px solid #fdba74;border-bottom:8px solid #5c1d09;border-radius:16px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.hero:active{transform:translateY(4px);border-bottom-width:3px}
+.btn{background:linear-gradient(180deg,#f59e0b,#d97706);color:#291202;border:1.5px solid #fef08a;border-top:3px solid #fff;border-bottom:4px solid #92400e;padding:9px 11px;font-weight:900;font-size:12px;border-radius:10px;cursor:pointer;min-width:96px}
+.btn:disabled{background:#2b1b17;color:#786058;border-color:#4a352f;border-bottom-width:2px}
+.btn.red{background:linear-gradient(180deg,#f43f5e,#be123c);color:#fff;border-color:#fda4af;border-bottom-color:#881337}
+.btn.blue{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border-color:#bae6fd;border-bottom-color:#075985}
+.mini{background:#633d34;border:1px solid #9c7e73;border-top:2px solid #fff;border-bottom:3px solid #261613;color:#fffbeb;font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer}
+.item{background:#3d241e;border:1.5px solid #8c6d62;border-top:3px solid #f1f5f9;border-bottom:4px solid #211310;padding:10px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#241613;border-top:3px solid #e0f2fe;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px 5px 9px;z-index:100}
+.nbtn{background:#4f312a;border:1.5px solid #786058;border-top:3px solid #f1f5f9;border-bottom:4px solid #1a0f0d;color:#fed7aa;padding:6px 2px;border-radius:10px;font-size:10px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nbtn.act{background:#ea580c;border-color:#fdba74;border-top-color:#fff;color:#fff}
+.modal{position:fixed;inset:0;background:rgba(18,12,10,.9);display:none;align-items:center;justify-content:center;z-index:999;padding:14px}
+.mwin{background:#422923;border:2.5px solid #fbbf24;border-top:5px solid #fff;border-radius:16px;padding:18px;max-width:380px;width:100%;text-align:center;max-height:88vh;overflow-y:auto}
+.inp{width:100%;background:#241613;border:1.5px solid #8c6d62;color:#fff;padding:9px;border-radius:9px;margin:6px 0;user-select:text}
+.bar{width:100%;height:10px;background:#1c0c04;border:1px solid #b45309;border-radius:7px;overflow:hidden;margin-top:6px}
+.fill{height:100%;background:linear-gradient(90deg,#f59e0b,#fde047)}
+.scroll{max-height:340px;overflow-y:auto;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <div class="card row">
+    <div>
+      <div class="row" style="justify-content:flex-start"><b id="nickEl" style="font-size:15px">Аноним_Кодер</b><button class="mini" id="editNick">✏️</button></div>
+      <div id="rankEl" style="font-size:11px;color:#fcd34d">Стажёр за мандарины</div>
+      <div id="fpsEl" style="font-size:11px;color:#86efac">120 FPS</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+      <div class="row"><button class="mini" id="btnSet">⚙️ FPS</button><button class="mini" id="btnSave">💾 Сейв</button></div>
+      <span id="verEl" style="font-size:11px;color:#bae6fd;cursor:pointer">❄️ Снег v2.0</span>
+    </div>
+  </div>
+  <div class="wallet">
+    <div style="font-size:12px;color:#fde68a;font-weight:800">❄️ Новогодняя копилка у камина ❄️</div>
+    <div class="money"><span id="cashEl">0</span> ₽</div>
+    <div class="pills">
+      <div class="pill">Клик: +<b id="clickEl">1</b> ₽ (<span id="multEl">x1.0</span>)</div>
+      <div class="pill">В сек: +<b id="secEl">0</b> ₽</div>
+    </div>
+    <div class="buff" id="bYuki">💖 Юки x2: 15с</div>
+    <div class="buff" id="bGift">🔥 Бонус x2: 30с</div>
+    <div class="buff" id="bSpeed">⚡ Скорость x2: 60с</div>
+  </div>
+  <div class="row" style="align-items:stretch">
+    <div class="card" style="flex:1;display:flex;align-items:center;gap:8px;border-color:#fb7185">
+      <div style="font-size:30px">👸❄️</div>
+      <div><div style="font-size:13px;font-weight:800;color:#fecdd3">Снегурочка Юки</div><div style="font-size:11px;color:#fde047">Шанс 15% дать x2 на 15с</div><div id="yukiTxt" style="font-size:11px;color:#ffedd5">«Жми на кирпич!»</div></div>
+    </div>
+    <button class="btn red" id="btnGift" style="width:98px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"><span style="font-size:22px">🎁</span><span id="giftLbl" style="font-size:11px">Подарок</span></button>
+  </div>
+  <div class="tap-wrap"><div class="snow"></div><button class="hero" id="tapBtn"><div style="font-size:20px;font-weight:900">❄️ Написать код 🧱</div><div id="styleHint" style="font-size:12px;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:8px">Стиль: Классик (x1.0)</div></button></div>
+  <div class="card" id="pShop"><div class="row"><b style="color:#fcd34d">🛍️ Магазин</b><button class="mini" id="btnWipe" style="color:#fda4af">Сброс</button></div><div id="shopBox"></div></div>
+  <div class="card" id="pColors" style="display:none"><b style="color:#fcd34d">🎨 Цветные клики (до x75)</b><div id="colBox"></div></div>
+  <div class="card" id="pQuests" style="display:none"><b style="color:#fcd34d">📜 Задания</b><div id="questBox"></div></div>
+  <div class="card" id="pBp" style="display:none">
+    <div class="row"><b style="color:#fcd34d">🎖️ Боевой Пропуск (50 ур.)</b><button class="btn" id="bpAll" style="padding:5px 8px;min-width:80px">Забрать всё</button></div>
+    <div style="background:#291202;border:1.5px solid #fbbf24;padding:10px;border-radius:10px;margin-top:8px"><div class="row"><b id="bpLvl" style="color:#fcd34d">Уровень 1 / 50</b><span id="bpXp" style="font-size:12px">0 / 80 XP</span></div><div class="bar"><div class="fill" id="bpBar" style="width:0%"></div></div></div>
+    <div class="scroll" id="bpBox"></div>
+  </div>
+  <div class="card" id="pBonus" style="display:none;text-align:center">
+    <b style="color:#fcd34d;font-size:16px">🎄 Перерождение и Промокоды</b>
+    <p style="font-size:12px;margin:8px 0">Перерождений: <b id="prLvl">0</b> • Бонус: <b id="prMult">x1.0</b></p>
+    <button class="btn" id="btnPrestige" style="width:100%;padding:12px">Нужно 25 000 ₽</button>
+    <div class="row" style="margin-top:12px"><input class="inp" id="promoInp" placeholder="NEWYEAR2027 / SEASON50"><button class="btn" id="btnPromo">Ввод</button></div>
+    <div id="promoMsg" style="font-size:12px;color:#fde68a;margin-top:4px"></div>
+  </div>
+</div>
+<nav class="nav">
+  <button class="nbtn act" data-p="pShop"><span>🛍️</span>Магазин</button>
+  <button class="nbtn" data-p="pColors"><span>🎨</span>Клики</button>
+  <button class="nbtn" data-p="pQuests"><span>📜</span>Задания</button>
+  <button class="nbtn" data-p="pBp"><span>🎖️</span>Пропуск</button>
+  <button class="nbtn" data-p="pBonus"><span>⭐</span>Бонусы</button>
+</nav>
+<div class="modal" id="mSet"><div class="mwin"><h3 style="color:#fcd34d">⚙️ Настройки FPS</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0"><button class="btn fpsBtn" data-f="60">60 FPS</button><button class="btn fpsBtn" data-f="120">120 FPS</button><button class="btn fpsBtn" data-f="max">МАКС</button></div><button class="btn blue" id="togSnow" style="width:100%;margin-bottom:8px">Снег: ВКЛ</button><button class="mini" onclick="mSet.style.display='none'" style="width:100%;padding:10px">Закрыть</button></div></div>
+<div class="modal" id="mSave"><div class="mwin"><h3 style="color:#fcd34d">💾 Сохранение</h3><p style="font-size:12px;margin:6px 0">Прогресс сохраняется автоматически!</p><input class="inp" id="mailInp" placeholder="Почта..."><button class="btn" id="bindMail" style="width:100%;margin-bottom:8px">Привязать почту</button><div id="mailStat" style="font-size:11px;color:#fde68a;margin-bottom:8px"></div><input class="inp" id="tokOut" readonly><button class="btn blue" id="copyTok" style="width:100%;margin-bottom:8px">Скопировать ключ</button><input class="inp" id="tokIn" placeholder="Ключ..."><button class="btn" id="loadTok" style="width:100%;margin-bottom:8px">Восстановить</button><button class="mini" onclick="mSave.style.display='none'" style="width:100%;padding:10px">Закрыть</button></div></div>
+<div class="modal" id="mGift"><div class="mwin"><h3 style="color:#fcd34d">🎁 Подарок у камина</h3><p style="font-size:12px;margin:8px 0">Каждые 45 сек или 100 кликов!</p><div id="giftRes" style="color:#fde047;font-weight:800;margin:10px 0">Нажми открыть!</div><button class="btn red" id="openGift" style="width:100%;padding:12px;margin-bottom:8px">🎁 Открыть подарок</button><button class="mini" onclick="mGift.style.display='none'" style="width:100%;padding:10px">Закрыть</button></div></div>
+<div class="modal" id="mAdm"><div class="mwin"><h3 style="color:#fcd34d">🧱 Панель автора</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0"><button class="btn" onclick="S.cash+=1e6;S.tot+=1e6;save();ui()">+1 000 000 ₽</button><button class="btn" onclick="S.pr++;save();ui()">+1 Перерожд.</button><button class="btn" onclick="S.bpLvl=50;save();buildBp();ui()">50 ур. Пропуска</button><button class="btn" onclick="S.cols=COLS.map(c=>c.id);save();buildCol();ui()">Все цвета</button></div><button class="mini" onclick="mAdm.style.display='none'" style="width:100%;padding:10px">Закрыть</button></div></div>
+<script>
+const KEY='ny_dev_v2_ok';
+const ITEMS=[{n:'🍊 Мандарины и кофе 3в1',d:'+50 ₽ за клик',t:'c',v:50,c:10,g:1.3},{n:'📚 Шпаргалки',d:'+150 ₽ за клик',t:'c',v:150,c:180,g:1.38},{n:'🧑‍💻 Помощник за оливье',d:'+80 ₽ в сек',t:'s',v:80,c:300,g:1.4},{n:'⌨️ Клавиатура',d:'+450 ₽ за клик',t:'c',v:450,c:1200,g:1.4},{n:'🤖 Умный бот',d:'+400 ₽ в сек',t:'s',v:400,c:2500,g:1.42},{n:'🏠 Студия у камина',d:'+1 800 ₽ в сек',t:'s',v:1800,c:11000,g:1.44}];
+const COLS=[{id:'def',n:'Классик',c:'#fb923c',m:1,p:0},{id:'yel',n:'Янтарный',c:'#facc15',m:1.5,p:15000},{id:'cya',n:'Ледяной',c:'#38bdf8',m:2.2,p:65000},{id:'pnk',n:'Сакура',c:'#f472b6',m:3.5,p:250000},{id:'pur',n:'Салют',c:'#c084fc',m:6,p:1000000},{id:'emr',n:'Ёлка',c:'#34d399',m:15,p:15000000},{id:'gld',n:'Дед Мороз',c:'#fde047',m:35,p:150000000},{id:'bp50',n:'👑 Легенда Сезона 1',c:'#fef08a',m:75,p:0,bp:1}];
+const BP=Array.from({length:50},(_,i)=>{const l=i+1;if(l===50)return{l,t:'👑 Стиль клика x75',k:'col'};if(l%10===0)return{l,t:'⭐ +1 Перерождение',k:'pr'};if(l%5===0)return{l,t:'🔥 Бонус x4 клики (45с)',k:'b4'};const v=Math.round(600*Math.pow(1.16,l));return{l,t:`💰 ${v.toLocaleString('ru-RU')} ₽`,k:'cash',v}});
+let S={nick:'Аноним_Кодер',mail:'',cash:0,tot:0,pr:0,lvls:[0,0,0,0,0,0],cols:['def'],eq:'def',bpLvl:1,bpXp:0,bpGot:[],qTaps:0,qUpg:0,qClaim:[],giftEnd:0,taps:0,yEnd:0,gEnd:0,gMult:1,sEnd:0,promos:[],fps:'120',snow:true};
+try{const r=localStorage.getItem(KEY);if(r)S={...S,...JSON.parse(r)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
+function getClick(){let b=1;ITEMS.forEach((it,i)=>{if(it.t==='c')b+=S.lvls[i]*it.v});const col=COLS.find(c=>c.id===S.eq)||COLS[0],now=Date.now();return Math.max(1,Math.floor(b*(1+S.pr*.5)*col.m*(now<S.yEnd?2:1)*(now<S.gEnd?S.gMult:1)))}
+function getSec(){let b=0;ITEMS.forEach((it,i)=>{if(it.t==='s')b+=S.lvls[i]*it.v});return Math.floor(b*(1+S.pr*.5)*(Date.now()<S.sEnd?2:1))}
+function addXp(x){if(S.bpLvl>=50)return;S.bpXp+=x;while(S.bpLvl<50&&S.bpXp>=80+(S.bpLvl-1)*35){S.bpXp-=80+(S.bpLvl-1)*35;S.bpLvl++}if(S.bpLvl>=50)S.bpXp=0}
+const fx=document.getElementById('fx'),ctx=fx.getContext('2d');let W=fx.width=innerWidth,H=fx.height=innerHeight,pops=[];onresize=()=>{W=fx.width=innerWidth;H=fx.height=innerHeight};
+const flk=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+1.5,d:Math.random()+.5}));let lastT=0,fr=0,fpsT=0;
+function loop(now){requestAnimationFrame(loop);if(S.fps!=='max'&&now-lastT<(1000/Number(S.fps))-1)return;lastT=now;fr++;if(now-fpsT>=500){fpsEl.textContent=Math.round(fr*1000/(now-fpsT))+' FPS';fr=0;fpsT=now}ctx.clearRect(0,0,W,H);if(S.snow){ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();flk.forEach(f=>{f.y+=f.d;if(f.y>H)f.y=-5;ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,6.28)});ctx.fill()}ctx.font='bold 16px sans-serif';ctx.textAlign='center';for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=1.4;p.a-=.025;if(p.a<=0){pops.splice(i,1);continue}ctx.globalAlpha=p.a;ctx.fillStyle=p.c;ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1}requestAnimationFrame(loop);
+function buildShop(){shopBox.innerHTML='';ITEMS.forEach((it,i)=>{const cost=Math.round(it.c*Math.pow(it.g,S.lvls[i]));const d=document.createElement('div');d.className='item';d.innerHTML=`<div><b>${it.n}</b> <span style="color:#fcd34d;font-size:11px">[Ур.${S.lvls[i]}]</span><div style="font-size:11px;color:#fed7aa">${it.d}</div></div><button class="btn" id="sb_${i}" ${S.cash<cost?'disabled':''}>❄️ ${fmt(cost)} ₽</button>`;shopBox.appendChild(d);document.getElementById('sb_'+i).onclick=()=>{if(S.cash>=cost){S.cash-=cost;S.lvls[i]++;S.qUpg++;addXp(15);save();buildShop();ui()}}})}
+function buildCol(){colBox.innerHTML='';COLS.forEach(c=>{const own=S.cols.includes(c.id),eq=S.eq===c.id;if(c.bp&&!own)return;const d=document.createElement('div');d.className='item';d.innerHTML=`<div><b style="color:${c.c}">${c.n}</b><div style="font-size:11px">Множитель: <b>x${c.m}</b></div></div><button class="btn ${eq?'red':own?'blue':''}" id="cb_${c.id}" ${!own&&S.cash<c.p?'disabled':''}>${eq?'Выбрано':own?'Выбрать':fmt(c.p)+' ₽'}</button>`;colBox.appendChild(d);document.getElementById('cb_'+c.id).onclick=()=>{if(eq)return;if(own)S.eq=c.id;else if(S.cash>=c.p){S.cash-=c.p;S.cols.push(c.id);S.eq=c.id}save();buildCol();ui()}})}
+function buildQuests(){const qs=[{id:'q1',t:'Сделай 150 кликов',cur:S.qTaps,max:150,r:'+1 000 ₽ +100 XP',fn:()=>{S.cash+=1000;S.tot+=1000}},{id:'q2',t:'Купи 5 улучшений',cur:S.qUpg,max:5,r:'x2 клики (45с) +100 XP',fn:()=>{S.gMult=2;S.gEnd=Date.now()+45000}},{id:'q3',t:'Сделай 1 000 кликов',cur:S.qTaps,max:1000,r:'Скорость x2 (90с) +100 XP',fn:()=>{S.sEnd=Date.now()+90000}}];questBox.innerHTML='';qs.forEach(q=>{const done=q.cur>=q.max,cl=S.qClaim.includes(q.id);const d=document.createElement('div');d.className='item';d.innerHTML=`<div><b>${q.t}</b> (${Math.min(q.cur,q.max)}/${q.max})<div style="font-size:11px;color:#fcd34d">${q.r}</div></div><button class="btn ${cl?'blue':''}" id="qb_${q.id}" ${!done||cl?'disabled':''}>${cl?'Готово ✓':done?'Забрать!':'В процессе'}</button>`;questBox.appendChild(d);if(done&&!cl)document.getElementById('qb_'+q.id).onclick=()=>{S.qClaim.push(q.id);q.fn();addXp(100);save();buildQuests();ui()}})}
+function claimBp(t){if(S.bpGot.includes(t.l)||S.bpLvl<t.l)return;S.bpGot.push(t.l);if(t.k==='cash'){S.cash+=t.v;S.tot+=t.v}if(t.k==='b4'){S.gMult=4;S.gEnd=Date.now()+45000}if(t.k==='pr')S.pr++;if(t.k==='col'){if(!S.cols.includes('bp50'))S.cols.push('bp50');S.eq='bp50'}}
+function buildBp(){bpBox.innerHTML='';BP.forEach(t=>{const un=S.bpLvl>=t.l,got=S.bpGot.includes(t.l);const d=document.createElement('div');d.className='item';d.innerHTML=`<div><b>Ур.${t.l}</b> — ${t.t}</div><button class="btn ${got?'blue':''}" id="bp_${t.l}" ${!un||got?'disabled':''}>${got?'Взято ✓':un?'Забрать':'🔒'}</button>`;bpBox.appendChild(d);if(un&&!got)document.getElementById('bp_'+t.l).onclick=()=>{claimBp(t);save();buildBp();ui()}})}
+bpAll.onclick=()=>{BP.forEach(t=>claimBp(t));save();buildBp();ui()};
+function ui(){nickEl.textContent=S.nick;cashEl.textContent=fmt(S.cash);clickEl.textContent=fmt(getClick());secEl.textContent=fmt(getSec());const col=COLS.find(c=>c.id===S.eq)||COLS[0];multEl.textContent='x'+col.m;styleHint.textContent=`Стиль: ${col.n} (x${col.m})`;tapBtn.style.borderColor=col.c;rankEl.textContent=S.tot<5000?'Стажёр за мандарины':S.tot<50000?'Мидл у камина':'Тимлид Дед Мороз';const now=Date.now();bYuki.style.display=now<S.yEnd?'block':'none';if(now<S.yEnd)bYuki.textContent=`💖 Юки x2: ${Math.ceil((S.yEnd-now)/1000)}с`;bGift.style.display=now<S.gEnd?'block':'none';if(now<S.gEnd)bGift.textContent=`🔥 Бонус x${S.gMult}: ${Math.ceil((S.gEnd-now)/1000)}с`;bSpeed.style.display=now<S.sEnd?'block':'none';if(now<S.sEnd)bSpeed.textContent=`⚡ Скорость x2: ${Math.ceil((S.sEnd-now)/1000)}с`;const rdy=now>=S.giftEnd||S.taps>=100;giftLbl.textContent=rdy?'ОТКРЫТЬ!':'Подарок';openGift.disabled=!rdy;openGift.textContent=rdy?'🎁 Открыть подарок!':`Жди ${Math.max(0,Math.ceil((S.giftEnd-now)/1000))}с или ${100-S.taps} кликов`;bpLvl.textContent=`Уровень ${S.bpLvl} / 50`;const req=80+(S.bpLvl-1)*35;bpXp.textContent=S.bpLvl>=50?'МАКС!':`${S.bpXp} / ${req} XP`;bpBar.style.width=S.bpLvl>=50?'100%':Math.min(100,S.bpXp/req*100)+'%';prLvl.textContent=S.pr;prMult.textContent='x'+(1+S.pr*.5).toFixed(1);const pCost=Math.floor(25000*Math.pow(2.2,S.pr));btnPrestige.disabled=S.cash<pCost;btnPrestige.textContent=S.cash>=pCost?`⭐ Переродиться (${fmt(pCost)} ₽)`:`Нужно ${fmt(pCost)} ₽`;ITEMS.forEach((it,i)=>{const b=document.getElementById('sb_'+i);if(b)b.disabled=S.cash<Math.round(it.c*Math.pow(it.g,S.lvls[i]))})}
+tapBtn.onpointerdown=e=>{const now=Date.now();let cr=false;if(Math.random()<.15){cr=true;S.yEnd=now+15000;yukiTxt.textContent='«Дарю x2 на 15 сек! 💖»'}const g=getClick();S.cash+=g;S.tot+=g;S.taps++;S.qTaps++;addXp(1);pops.push({x:e.clientX,y:e.clientY-12,t:(cr?'💖 x2! +':'+')+fmt(g)+' ₽',c:cr?'#fda4af':'#fde047',a:1});ui()};
+document.querySelectorAll('.nbtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nbtn').forEach(x=>x.classList.remove('act'));b.classList.add('act');['pShop','pColors','pQuests','pBp','pBonus'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById(b.dataset.p).style.display='block';if(b.dataset.p==='pShop')buildShop();if(b.dataset.p==='pColors')buildCol();if(b.dataset.p==='pQuests')buildQuests();if(b.dataset.p==='pBp')buildBp()});
+btnGift.onclick=()=>{mGift.style.display='flex';ui()};
+openGift.onclick=()=>{if(Date.now()<S.giftEnd&&S.taps<100)return;S.giftEnd=Date.now()+45000;S.taps=0;addXp(50);const r=Math.random();if(r<.5){const v=Math.max(200,Math.floor(S.cash*.25));S.cash+=v;S.tot+=v;giftRes.textContent=`💰 +${fmt(v)} ₽ (+50 XP)!`}else if(r<.85){S.gMult=2;S.gEnd=Date.now()+30000;giftRes.textContent='⚡ x2 к кликам на 30 сек (+50 XP)!'}else{S.pr++;giftRes.textContent='👑 Джекпот: +1 Перерождение!'}save();ui()};
+btnPrestige.onclick=()=>{const c=Math.floor(25000*Math.pow(2.2,S.pr));if(S.cash<c)return;S.pr++;S.cash=0;S.lvls=[0,0,0,0,0,0];save();buildShop();ui()};
+btnPromo.onclick=()=>{const v=promoInp.value.trim().toUpperCase();if(!v||S.promos.includes(v))return;if(v==='NEWYEAR2027'){S.cash+=15000;S.tot+=15000;promoMsg.textContent='+15 000 ₽!'}else if(v==='SEASON50'){addXp(500);promoMsg.textContent='+500 XP!'}else{promoMsg.textContent='Неверный код';return}S.promos.push(v);promoInp.value='';save();ui()};
+editNick.onclick=()=>{const n=prompt('Новый ник:',S.nick);if(n&&n.trim()){S.nick=n.trim().slice(0,18);save();ui()}};
+btnSet.onclick=()=>{mSet.style.display='flex'};document.querySelectorAll('.fpsBtn').forEach(b=>b.onclick=()=>{S.fps=b.dataset.f;save();mSet.style.display='none'});
+togSnow.onclick=()=>{S.snow=!S.snow;togSnow.textContent='Снег: '+(S.snow?'ВКЛ':'ВЫКЛ');save()};
+btnSave.onclick=()=>{mSave.style.display='flex';tokOut.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));mailStat.textContent=S.mail?'Почта: '+S.mail:''};
+bindMail.onclick=()=>{if(mailInp.value.includes('@')){S.mail=mailInp.value.trim();save();mailStat.textContent='✅ Привязана: '+S.mail}};
+copyTok.onclick=()=>{tokOut.select();document.execCommand('copy');mailStat.textContent='📋 Ключ скопирован!'};
+loadTok.onclick=()=>{try{S={...S,...JSON.parse(decodeURIComponent(escape(atob(tokIn.value.trim()))))};save();buildShop();ui();mailStat.textContent='✅ Загружено!'}catch(e){mailStat.textContent='❌ Ошибка ключа'}};
+let secTap=0;verEl.onclick=()=>{if(++secTap>=5){secTap=0;if(prompt('Пароль:')==='darth2027')mAdm.style.display='flex'}};
+btnWipe.onclick=()=>{if(confirm('Сбросить прогресс?')){localStorage.removeItem(KEY);location.reload()}};
+setInterval(()=>{const s=getSec();if(s>0){S.cash+=s/5;S.tot+=s/5}ui()},200);setInterval(save,2000);buildShop();ui();
+</script>
+</body>
+</html>
