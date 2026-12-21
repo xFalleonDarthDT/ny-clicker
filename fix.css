@@ -1,0 +1,31 @@
+.switch-pill { background: #422923; border: 1.5px solid #786058; color: #fed7aa; font-family: inherit; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 9px; cursor: pointer; }
+.switch-pill.on { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fef08a; color: #291202; }
+
+.short-key-input { width: 100%; background: #1f120f; border: 1.5px solid #786058; color: #fcd34d; font-family: monospace; font-size: 12px; padding: 9px 10px; border-radius: 9px; user-select: all; margin-bottom: 8px; }
+.loot-table { text-align: left; background: #2b1915; border: 1px solid #786058; padding: 12px; border-radius: 11px; font-size: 12px; color: #fffbeb; margin-bottom: 12px; line-height: 1.55; }
+.loot-result { min-height: 36px; font-size: 14px; font-weight: 800; color: #fcd34d; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+
+.gift-open-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #e11d48, #9f1239);
+    border: 2px solid #fde047;
+    border-top: 4px solid #ffffff;
+    border-bottom: 5px solid #6b0f2b;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    box-shadow: inset 0 2px 0 #bae6fd;
+}
+.gift-open-btn:disabled { background: #2b1b17; border-color: #4a352f; border-top-color: #94a3b8; border-bottom-width: 2px; color: #786058; box-shadow: none; cursor: not-allowed; }
+
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.admin-btn { background: #2b1915; border: 1.5px solid #f43f5e; color: #fecdd3; font-family: inherit; font-size: 12px; font-weight: 800; padding: 10px 6px; border-radius: 9px; cursor: pointer; }
+
+.maint-overlay { position: fixed; inset: 0; background: rgba(18, 12, 10, 0.98); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 18px; }
+.maint-box { max-width: 400px; width: 100%; background: var(--card-brick); border: 2px solid var(--gold); border-top: 5px solid #ffffff; border-radius: 18px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+.maint-log { background: #241613; border: 1.5px solid #786058; border-radius: 10px; padding: 12px; font-size: 12px; color: #fcd34d; text-align: left; line-height: 1.5; min-height: 85px; }
